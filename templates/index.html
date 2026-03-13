@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>File Integrity Checker — Blockchain Ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ═══════════════════════ DESIGN TOKENS ═══════════════════════ */
+    :root {
+      --bg:            #0d0f1a;
+      --surface:       #151828;
+      --surface2:      #1c2038;
+      --border:        #272b45;
+      --accent:        #6c63ff;
+      --accent-light:  #8f88ff;
+      --green:         #1fd694;
+      --red:           #ff4d6d;
+      --yellow:        #ffc542;
+      --text:          #e8eaf6;
+      --text-muted:    #8892b0;
+      --radius:        14px;
+      --shadow:        0 8px 32px rgba(0,0,0,.45);
+    }
+
+    /* ═══════════════════════ RESET / BASE ════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(108,99,255,.15) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 110%, rgba(31,214,148,.08) 0%, transparent 60%);
+    }
+
+    a { color: var(--accent-light); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    code, .mono {
+      font-family: "JetBrains Mono", monospace;
+      font-size: .82em;
+    }
+
+    /* ═══════════════════════ HEADER ══════════════════════════════ */
+    header {
+      background: linear-gradient(135deg, #1a1d35 0%, #12162b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--accent), var(--green));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      box-shadow: 0 4px 16px rgba(108,99,255,.4);
+    }
+
+    header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; }
+    header span { font-size: .8rem; color: var(--text-muted); margin-left: .25rem; }
+
+    nav {
+      margin-left: auto;
+      display: flex; gap: .5rem;
+    }
+
+    nav a {
+      padding: .45rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: .85rem;
+      font-weight: 500;
+      transition: all .2s;
+    }
+    nav a:hover, nav a.active {
+      background: var(--surface2);
+      color: var(--text);
+      border-color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* ═══════════════════════ LAYOUT ══════════════════════════════ */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* ═══════════════════════ FLASH MESSAGES ══════════════════════ */
+    .flash-list { list-style: none; margin-bottom: 1.5rem; }
+    .flash-list li {
+      padding: .85rem 1.25rem;
+      border-radius: var(--radius);
+      border-left: 4px solid;
+      font-size: .9rem;
+      margin-bottom: .5rem;
+      animation: slideIn .3s ease;
+    }
+    .flash-list li.success {
+      background: rgba(31,214,148,.1);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    .flash-list li.error {
+      background: rgba(255,77,109,.1);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(-8px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    /* ═══════════════════════ STAT CARDS ══════════════════════════ */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.6rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s, border-color .2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+
+    .stat-card::before {
+      content: "";
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+    }
+
+    .stat-label {
+      font-size: .75rem; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--text-muted);
+      margin-bottom: .5rem;
+    }
+    .stat-value {
+      font-size: 2rem; font-weight: 700;
+      line-height: 1;
+    }
+    .stat-card.green .stat-value { color: var(--green); }
+    .stat-card.red   .stat-value { color: var(--red); }
+    .stat-card.purple .stat-value { color: var(--accent-light); }
+
+    /* ═══════════════════════ ACTION PANELS ═══════════════════════ */
+    .panels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 680px) { .panels { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      font-size: 1rem; font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .panel-title .icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .icon-add    { background: rgba(108,99,255,.2); color: var(--accent-light); }
+    .icon-verify { background: rgba(31,214,148,.15); color: var(--green); }
+
+    /* ═══════════════════════ FORMS ═══════════════════════════════ */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 2rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all .25s;
+      position: relative;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(108,99,255,.07);
+    }
+
+    .drop-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer;
+    }
+    .drop-zone .dz-icon  { font-size: 2rem; margin-bottom: .5rem; }
+    .drop-zone .dz-text  { font-size: .9rem; color: var(--text-muted); }
+    .drop-zone .dz-file  { font-size: .85rem; color: var(--green); margin-top: .5rem; font-weight: 600; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .7rem 1.5rem;
+      border-radius: 8px;
+      font-size: .9rem; font-weight: 600;
+      cursor: pointer; border: none;
+      transition: all .2s;
+      width: 100%; justify-content: center;
+      margin-top: .75rem;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #5a55e0);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(108,99,255,.35);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(108,99,255,.5); }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--green), #18b87e);
+      color: #0d1a14;
+      box-shadow: 0 4px 16px rgba(31,214,148,.3);
+    }
+    .btn-success:hover { transform: translateY(-1px); }
+
+    /* ═══════════════════════ VERIFY RESULT ═══════════════════════ */
+    .verify-result {
+      border-radius: var(--radius);
+      padding: 1.4rem 1.6rem;
+      margin-bottom: 2rem;
+      border-left: 5px solid;
+      animation: slideIn .4s ease;
+    }
+    .verify-result.authentic  { background: rgba(31,214,148,.08);  border-color: var(--green); }
+    .verify-result.tampered   { background: rgba(255,77,109,.08);   border-color: var(--red); }
+    .verify-result.unknown    { background: rgba(255,197,66,.08);   border-color: var(--yellow); }
+    .verify-result.error      { background: rgba(255,77,109,.08);   border-color: var(--red); }
+
+    .vr-status {
+      font-size: 1.2rem; font-weight: 700; margin-bottom: .75rem;
+    }
+    .authentic .vr-status { color: var(--green); }
+    .tampered  .vr-status { color: var(--red); }
+    .unknown   .vr-status { color: var(--yellow); }
+
+    .vr-row { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-bottom: .4rem; }
+    .vr-key { color: var(--text-muted); font-size: .82rem; min-width: 120px; }
+    .vr-val { font-family: "JetBrains Mono", monospace; font-size: .82rem; word-break: break-all; }
+
+    /* ═══════════════════════ BLOCKCHAIN TABLE ═════════════════════ */
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-size: 1.1rem; font-weight: 700;
+    }
+    .badge {
+      font-size: .75rem; padding: .25rem .65rem;
+      border-radius: 999px; font-weight: 600;
+    }
+    .badge-green  { background: rgba(31,214,148,.15);  color: var(--green); }
+    .badge-red    { background: rgba(255,77,109,.15);   color: var(--red); }
+    .badge-purple { background: rgba(108,99,255,.15);   color: var(--accent-light); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%; border-collapse: collapse;
+      font-size: .85rem;
+    }
+    th {
+      background: var(--surface2);
+      padding: .85rem 1rem;
+      text-align: left;
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: .85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,.02); }
+
+    .genesis-row td { color: var(--text-muted); font-style: italic; }
+
+    .hash-cell {
+      font-family: "JetBrains Mono", monospace;
+      font-size: .78rem;
+      color: var(--accent-light);
+    }
+
+    .idx-badge {
+      display: inline-block;
+      background: rgba(108,99,255,.2);
+      color: var(--accent-light);
+      border-radius: 6px;
+      padding: .15rem .5rem;
+      font-weight: 600;
+    }
+
+    /* ═══════════════════════ FILE LIST ═══════════════════════════ */
+    .file-chips {
+      display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem;
+    }
+    .chip {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: .3rem .9rem;
+      font-size: .8rem;
+      display: flex; align-items: center; gap: .35rem;
+    }
+    .chip::before {
+      content: "📄"; font-size: .85rem;
+    }
+
+    /* ═══════════════════════ CHAIN STATUS BANNER ═════════════════ */
+    .chain-banner {
+      border-radius: 10px;
+      padding: .85rem 1.25rem;
+      font-size: .9rem; font-weight: 500;
+      margin-bottom: 1rem;
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .chain-banner.valid   { background: rgba(31,214,148,.1);  color: var(--green); }
+    .chain-banner.invalid { background: rgba(255,77,109,.1);  color: var(--red); }
+
+    /* ═══════════════════════ FOOTER ══════════════════════════════ */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: .8rem;
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ══════════════════ HEADER ══════════════════ -->
+<header>
+  <div class="logo-icon">🔐</div>
+  <div>
+    <h1>File Integrity Checker <span>Blockchain Ledger</span></h1>
+  </div>
+  <nav>
+    <a href="/" class="active">Dashboard</a>
+    <a href="/chain">Blockchain</a>
+    <a href="/api/chain" target="_blank">JSON API</a>
+  </nav>
+</header>
+
+<!-- ══════════════════ MAIN ══════════════════ -->
+<main class="container">
+
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="flash-list">
+        {% for cat, msg in messages %}
+          <li class="{{ cat }}">{{ msg }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <!-- ── STAT CARDS ── -->
+  <div class="stats-grid">
+    <div class="stat-card purple">
+      <div class="stat-label">Total Blocks</div>
+      <div class="stat-value">{{ stats.total_blocks }}</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-label">Registered Files</div>
+      <div class="stat-value">{{ stats.total_files }}</div>
+    </div>
+    <div class="stat-card {% if stats.chain_valid %}green{% else %}red{% endif %}">
+      <div class="stat-label">Chain Integrity</div>
+      <div class="stat-value">{% if stats.chain_valid %}✔ Valid{% else %}✘ Alert{% endif %}</div>
+    </div>
+  </div>
+
+  <!-- ── VERIFY RESULT (conditional) ── -->
+  {% if verify_result %}
+    <div class="verify-result {{ verify_result.status }}">
+      <div class="vr-status">
+        {% if verify_result.status == "authentic" %}✅ File is Authentic
+        {% elif verify_result.status == "tampered" %}🚨 File Has Been Tampered With!
+        {% elif verify_result.status == "unknown" %}⚠️ No Record Found
+        {% else %}❌ Error
+        {% endif %}
+      </div>
+      <p style="margin-bottom:.85rem; color: var(--text-muted); font-size:.9rem;">{{ verify_result.message }}</p>
+      {% if verify_result.current_hash %}
+        <div class="vr-row">
+          <span class="vr-key">File</span>
+          <span class="vr-val">{{ verify_result.file_name }}</span>
+        </div>
+        <div class="vr-row">
+          <span class="vr-key">Stored Hash</span>
+          <span class="vr-val">{{ verify_result.stored_hash }}</span>
+        </div>
+        <div class="vr-row">
+          <span class="vr-key">Current Hash</span>
+          <span class="vr-val">{{ verify_result.current_hash }}</span>
+        </div>
+        <div class="vr-row">
+          <span class="vr-key">Block Index</span>
+          <span class="vr-val">#{{ verify_result.block_index }}</span>
+        </div>
+        <div class="vr-row">
+          <span class="vr-key">Recorded At</span>
+          <span class="vr-val">{{ verify_result.recorded_at }}</span>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <!-- ── ACTION PANELS ── -->
+  <div class="panels">
+    <!-- ADD FILE -->
+    <div class="panel">
+      <div class="panel-title">
+        <span class="icon icon-add">➕</span>
+        Add File to Blockchain
+      </div>
+      <form action="/add" method="post" enctype="multipart/form-data" id="addForm">
+        <div class="drop-zone" id="addDrop">
+          <input type="file" name="file" id="addFile" required />
+          <div class="dz-icon">📂</div>
+          <div class="dz-text">Drop file here or click to browse</div>
+          <div class="dz-file" id="addFileName"></div>
+        </div>
+        <button type="submit" class="btn btn-primary">
+          ⛓️ &nbsp;Add to Blockchain
+        </button>
+      </form>
+    </div>
+
+    <!-- VERIFY FILE -->
+    <div class="panel">
+      <div class="panel-title">
+        <span class="icon icon-verify">🔍</span>
+        Verify File Integrity
+      </div>
+      <form action="/verify" method="post" enctype="multipart/form-data" id="verifyForm">
+        <div class="drop-zone" id="verifyDrop">
+          <input type="file" name="file" id="verifyFile" required />
+          <div class="dz-icon">🛡️</div>
+          <div class="dz-text">Drop file here or click to browse</div>
+          <div class="dz-file" id="verifyFileName"></div>
+        </div>
+        <button type="submit" class="btn btn-success">
+          ✔ &nbsp;Verify Integrity
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── REGISTERED FILES ── -->
+  {% if files %}
+  <div class="panel" style="margin-bottom:1.5rem;">
+    <div class="panel-title">📋 Registered Files</div>
+    <div class="file-chips">
+      {% for f in files %}
+        <span class="chip">{{ f }}</span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ── BLOCKCHAIN TABLE (only shown on /chain route) ── -->
+  {% if chain_blocks is defined %}
+    <div class="panel">
+      <div class="section-header">
+        <div class="section-title">⛓️ Blockchain Ledger</div>
+        {% if chain_valid %}
+          <span class="badge badge-green">✔ Chain Intact</span>
+        {% else %}
+          <span class="badge badge-red">✘ Tampering Detected</span>
+        {% endif %}
+      </div>
+
+      {% if chain_issues %}
+        <div style="margin-bottom:1rem;">
+          {% for issue in chain_issues %}
+            <div class="chain-banner invalid">⚑ {{ issue }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>File</th>
+              <th>Timestamp</th>
+              <th>File Hash</th>
+              <th>Prev Hash</th>
+              <th>Block Hash</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in chain_blocks %}
+            <tr {% if b.file_name == 'GENESIS' %}class="genesis-row"{% endif %}>
+              <td><span class="idx-badge">{{ b.index }}</span></td>
+              <td>{{ b.file_name }}</td>
+              <td>{{ b.timestamp_human }}</td>
+              <td class="hash-cell" title="{{ b.file_hash }}">{{ b.file_hash[:20] }}…</td>
+              <td class="hash-cell" title="{{ b.previous_hash }}">{{ b.previous_hash[:20] }}…</td>
+              <td class="hash-cell" title="{{ b.current_hash }}">{{ b.current_hash[:20] }}…</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+
+</main>
+
+<footer>
+  File Integrity Checker &mdash; Built with Python &amp; Blockchain &bull; SHA-256 Secured
+</footer>
+
+<script>
+  // ── Drag & drop + file name display ──
+  function initDrop(dropId, inputId, nameId) {
+    const zone  = document.getElementById(dropId);
+    const input = document.getElementById(inputId);
+    const name  = document.getElementById(nameId);
+
+    input.addEventListener("change", () => {
+      name.textContent = input.files[0]?.name ?? "";
+    });
+
+    zone.addEventListener("dragover", (e) => {
+      e.preventDefault(); zone.classList.add("dragover");
+    });
+    zone.addEventListener("dragleave", () => {
+      zone.classList.remove("dragover");
+    });
+    zone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      zone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) {
+        // Assign the dragged file to the hidden input
+        const dt = new DataTransfer();
+        dt.items.add(e.dataTransfer.files[0]);
+        input.files = dt.files;
+        name.textContent = e.dataTransfer.files[0].name;
+      }
+    });
+  }
+
+  initDrop("addDrop",    "addFile",    "addFileName");
+  initDrop("verifyDrop", "verifyFile", "verifyFileName");
+</script>
+
+</body>
+</html>
