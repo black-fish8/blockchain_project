@@ -127,9 +127,33 @@ SHA-256 is computed in 64 KB chunks, so even multi-GB files are handled efficien
 
 ---
 
-## 📖 Example Workflow
+## 📖 Real-World Example: Secure Document Verification 📄
 
-```bash
+Universities or companies can store certificate hashes on this blockchain to guarantee authenticity.
+
+### Scenario: Verifying a Student's Degree
+1. **Issuing the Degree:**
+   - A university generates a digital degree for a student ("Mayank").
+   - The admin uploads `Mayank_Degree_2026.pdf` to this **File Integrity Checker**.
+   - The system automatically computes the SHA-256 hash (e.g., `A98B76...`) and locks it into the blockchain.
+   - The university sends the PDF to Mayank.
+
+2. **The Verification Process:**
+   - Mayank applies for a job and submits his PDF degree to the employer.
+   - The employer wants to ensure Mayank didn't fraudulently alter his grades.
+   - The employer takes the PDF and uploads it to the `/verify` portal of this application.
+   - The system re-calculates the hash.
+   - **Result:** If Mayank changed *even one pixel* in that PDF, the new hash will be completely different. The system will immediately flag it with a **"🚨 FILE HAS BEEN TAMPERED WITH!"** alert because the new hash won't match the `A98B76...` locked in the blockchain.
+
+**Perfect for verifying:**
+- 🎓 **University Degrees & Certificates**
+- 🤝 **Legal Contracts & Agreements**
+- 🏠 **Real Estate Property Documents**
+- ⚖️ **Digital Evidence & Forensics**
+
+---
+
+## 📖 Basic Workflow
 # 1. Register a file
 > python integrity_checker.py
   Choose: 1

@@ -5,12 +5,13 @@ Optional Flask web dashboard for the File Integrity Checker.
 
 Endpoints
 ---------
-  GET  /                  — Home dashboard
+  GET  /                  — Welcome / landing page
+  GET  /dashboard         — Main application dashboard
   POST /add               — Add a file to the blockchain (file upload)
   POST /verify            — Verify an uploaded file's integrity
   GET  /chain             — View the full blockchain (JSON or HTML)
   GET  /api/chain         — Return the full chain as JSON (REST)
-  GET  /api/verify/<name> — Re-verify last uploaded file by name (REST)
+  GET  /api/chain/verify  — Chain integrity check as JSON
 
 Run with:
     python app.py
@@ -77,8 +78,16 @@ def _chain_as_dicts() -> list[dict]:
 # ─────────────────────────────────────────────
 
 @app.route("/")
-def index():
-    """Home dashboard — shows summary stats and registered files."""
+def welcome():
+    """Welcome / landing page — shown when the app first loads."""
+    return render_template("welcome.html")
+
+
+# ──────────────────────────────────────────────
+
+@app.route("/dashboard")
+def dashboard():
+    """Main dashboard — shows summary stats and registered files."""
     is_valid, issues = bc.verify_chain()
     files = bc.get_all_files()
     stats = {
@@ -100,12 +109,12 @@ def add_file():
     """
     if "file" not in request.files:
         flash("No file part in the request.", "error")
-        return redirect(url_for("index"))
+        return redirect(url_for("dashboard"))
 
     uploaded = request.files["file"]
     if uploaded.filename == "":
         flash("No file selected.", "error")
-        return redirect(url_for("index"))
+        return redirect(url_for("dashboard"))
 
     # Save to temp location
     safe_name = os.path.basename(uploaded.filename)
@@ -128,7 +137,7 @@ def add_file():
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
 
-    return redirect(url_for("index"))
+    return redirect(url_for("dashboard"))
 
 
 # ──────────────────────────────────────────────
@@ -194,7 +203,8 @@ def verify_file():
     return render_template("index.html",
                            stats=_build_stats(),
                            files=bc.get_all_files(),
-                           verify_result=result)
+                           verify_result=result,
+                           dashboard=True)
 
 
 # ──────────────────────────────────────────────
@@ -253,6 +263,7 @@ def _build_stats() -> dict:
 # ─────────────────────────────────────────────
 
 if __name__ == "__main__":
-    print("\n  File Integrity Checker — Flask Dashboard")
-    print("  Open http://127.0.0.1:5000 in your browser\n")
+    print("\n  File Integrity Checker — Blockchain Ledger")
+    print("  Welcome Page : http://127.0.0.1:5000")
+    print("  Dashboard    : http://127.0.0.1:5000/dashboard\n")
     app.run(debug=True, port=5000)

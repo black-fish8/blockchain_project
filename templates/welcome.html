@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blockchain File Integrity Checker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+  <!-- Animated background particles -->
+  <div class="bg-particles">
+    <span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+  </div>
+
+  <!-- Floating chain links decoration -->
+  <div class="chain-deco left">⛓️</div>
+  <div class="chain-deco right">🔐</div>
+
+  <!-- ═══════════ WELCOME CARD ═══════════ -->
+  <main class="welcome-wrapper">
+    <div class="welcome-card">
+
+      <!-- Badge -->
+      <div class="badge-pill">
+        <span class="badge-dot"></span>
+        System Active
+      </div>
+
+      <!-- Icon -->
+      <div class="hero-icon">
+        <div class="icon-ring ring-3"></div>
+        <div class="icon-ring ring-2"></div>
+        <div class="icon-ring ring-1"></div>
+        <div class="icon-core">🔐</div>
+      </div>
+
+      <!-- Title -->
+      <h1 class="hero-title">
+        Blockchain File<br />
+        <span class="gradient-text">Integrity Checker</span>
+      </h1>
+
+      <!-- Description -->
+      <p class="hero-desc">
+        Verify the authenticity of any file using
+        <strong>SHA-256 cryptographic hashing</strong>
+        stored in an immutable <strong>blockchain ledger</strong>.
+        Any tampering is detected instantly.
+      </p>
+
+      <!-- Feature pills -->
+      <div class="feature-pills">
+        <span class="pill">🔒 SHA-256 Hashing</span>
+        <span class="pill">⛓️ Blockchain Ledger</span>
+        <span class="pill">🛡️ Tamper Detection</span>
+        <span class="pill">📄 Document Verification</span>
+      </div>
+
+      <!-- CTA Button -->
+      <a href="{{ url_for('dashboard') }}" class="start-btn" id="startBtn">
+        <span class="btn-text">Start Application</span>
+        <span class="btn-arrow">→</span>
+        <div class="btn-glow"></div>
+      </a>
+
+      <!-- Sub-info -->
+      <p class="sub-info">No login required &nbsp;·&nbsp; Runs locally &nbsp;·&nbsp; Blockchain secured</p>
+
+    </div>
+
+    <!-- Use cases strip -->
+    <div class="use-cases">
+      <span class="use-case-label">Trusted for:</span>
+      <div class="use-case-items">
+        <span>🎓 University Degrees</span>
+        <span>🤝 Legal Contracts</span>
+        <span>🏠 Property Documents</span>
+        <span>⚖️ Digital Evidence</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ═══════════ FOOTER ═══════════ -->
+  <footer class="welcome-footer">
+    <span class="powered">
+      ⚡ Powered by
+      <strong>Python</strong> &nbsp;+&nbsp; <strong>Blockchain</strong>
+      &nbsp;·&nbsp; SHA-256 Secured
+    </span>
+  </footer>
+
+  <script>
+    // Ripple effect on start button click
+    document.getElementById('startBtn').addEventListener('click', function(e) {
+      this.classList.add('clicked');
+    });
+  </script>
+
+</body>
+</html>
